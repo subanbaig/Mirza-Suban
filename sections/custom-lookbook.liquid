@@ -1,0 +1,406 @@
+{% style %}
+   /* POPUP OVERLAY */
+  .lb-popup {
+    position: fixed;
+    inset: 0;
+    display: none;
+    z-index: 9999;
+  }
+
+  .lb-popup.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lb-popup__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+  }
+
+  /* CARD */
+  .lb-popup__card {
+    position: relative;
+    background: #fff;
+    width: 92%;
+    max-width: 420px;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgba(0,0,0,.3);
+    z-index: 2;
+  }
+
+  /* CLOSE */
+  .lb-popup__close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  /* GRID */
+  .lb-popup__grid {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  /* IMAGE */
+  .lb-popup__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+  }
+
+  /* INFO */
+  .lb-popup__info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lb-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .lb-price {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .lb-description {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.4;
+  }
+
+  /* OPTIONS */
+  .lb-option__label {
+    font-size: 12px;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .lb-option__values {
+    display: flex;
+    gap: 6px;
+  }
+
+  .lb-pill {
+    border: 1px solid #000;
+    background: #fff;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .lb-pill.active {
+    background: #000;
+    color: #fff;
+  }
+
+  /* SELECT */
+  .lb-select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #000;
+    font-size: 13px;
+  }
+
+  /* ADD TO CART */
+  .lb-atc {
+    margin-top: auto;
+    width: 100%;
+    background: #000;
+    color: #fff;
+    border: none;
+    padding: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  /* MOBILE */
+  @media (max-width: 480px) {
+    .lb-popup__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lb-popup__image {
+      max-width: 160px;
+    }
+  }
+{% endstyle %}
+<section class="lookbook" id="Lookbook-{{ section.id }}">
+  {% if section.settings.heading != blank %}
+    <h2 class="lookbook__heading">{{ section.settings.heading }}</h2>
+  {% endif %}
+
+  <div class="lookbook__grid">
+    {% for block in section.blocks %}
+      {% assign product = all_products[block.settings.product] %}
+
+      <div class="lookbook__item" {{ block.shopify_attributes }}>
+        {% if block.settings.image != blank %}
+          <img
+            src="{{ block.settings.image | image_url: width: 900 }}"
+            alt=""
+            loading="lazy"
+          >
+        {% endif %}
+
+        {% if product %}
+          <button
+            class="lookbook__hotspot"
+            data-popup="popup-{{ block.id }}"
+            aria-label="Open product"
+          >
+            +
+          </button>
+
+          <!-- POPUP -->
+          <!-- CUSTOM LOOKBOOK POPUP -->
+          <div class="lb-popup" id="popup-{{ block.id }}">
+            <div class="lb-popup__overlay"></div>
+
+            <div class="lb-popup__card">
+              <button class="lb-popup__close">×</button>
+
+              {% assign product = all_products[block.settings.product] %}
+              {% if product %}
+                <div class="lb-popup__grid">
+                  <!-- IMAGE -->
+                  <div class="lb-popup__image">
+                    <img
+                      src="{{ product.featured_image | image_url: width: 400 }}"
+                      alt="{{ product.title }}"
+                      loading="lazy"
+                    >
+                  </div>
+
+                  <!-- INFO -->
+                  <div class="lb-popup__info">
+                    <h3 class="lb-title">{{ product.title }}</h3>
+
+                    <div class="lb-price">
+                      {{ product.price | money }}
+                    </div>
+
+                    <p class="lb-description">
+                      {{ product.description | strip_html | truncate: 120 }}
+                    </p>
+
+                    <!-- COLOR -->
+                    {% for option in product.options_with_values %}
+                      {% if option.name == 'Color' %}
+                        <div class="lb-option">
+                          <span class="lb-option__label">Color</span>
+                          <div class="lb-option__values">
+                            {% for value in option.values %}
+                              <button class="lb-pill" data-option="{{ value }}">{{ value }}</button>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+
+                    <!-- SIZE -->
+                    {% for option in product.options_with_values %}
+                      {% if option.name == 'Size' %}
+                        <div class="lb-option">
+                          <select class="lb-select">
+                            <option>Select your size</option>
+                            {% for value in option.values %}
+                              <option>{{ value }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+
+                    <!-- ADD TO CART -->
+                    <form method="post" action="/cart/add">
+                      <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+                      <button type="submit" class="lb-atc">ADD TO CART <span>→</span></button>
+                    </form>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+  /* SECTION BASE */
+  #Lookbook-{{ section.id }} {
+    padding: 24px;
+  }
+
+  .lookbook__heading {
+    margin-bottom: 16px;
+    font-size: 22px;
+  }
+
+  /* GRID */
+  .lookbook__grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 749px) {
+    .lookbook__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .lookbook__item {
+    position: relative;
+  }
+
+  .lookbook__item img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* + BUTTON */
+  .lookbook__hotspot {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #fff;
+    color: #000;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* POPUP */
+  .lookbook__popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    display: none;
+    z-index: 999;
+  }
+
+  .lookbook__popup.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lookbook__popup-inner {
+    background: #fff;
+    width: 92%;
+    max-width: 420px;
+    padding: 16px;
+    position: relative;
+  }
+
+  /* CLOSE */
+  .lookbook__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+  }
+</style>
+
+{% comment %} <script>
+  document.addEventListener('click', function (e) {
+    if (e.target.matches('.lookbook__hotspot')) {
+      document.getElementById(e.target.dataset.popup).classList.add('active');
+    }
+
+    if (e.target.matches('.lookbook__close') || e.target.matches('.lookbook__popup')) {
+      document.querySelectorAll('.lookbook__popup').forEach((p) => p.classList.remove('active'));
+    }
+  });
+</script> {% endcomment %}
+
+<script>
+document.addEventListener('click', function(e) {
+  if (e.target.matches('.lookbook__hotspot')) {
+    document.getElementById(e.target.dataset.popup).classList.add('active');
+  }
+
+  if (
+    e.target.matches('.lb-popup__overlay') ||
+    e.target.matches('.lb-popup__close')
+  ) {
+    document.querySelectorAll('.lb-popup').forEach(p => p.classList.remove('active'));
+  }
+
+  if (e.target.matches('.lb-pill')) {
+    e.target
+      .closest('.lb-option__values')
+      .querySelectorAll('.lb-pill')
+      .forEach(b => b.classList.remove('active'));
+
+    e.target.classList.add('active');
+  }
+});
+</script>
+
+
+{% schema %}
+{
+  "name": "Custom Look Book",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tisso vision in the wild"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Lookbook Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Look Book",
+      "blocks": [{ "type": "item" }, { "type": "item" }, { "type": "item" }]
+    }
+  ]
+}
+{% endschema %}

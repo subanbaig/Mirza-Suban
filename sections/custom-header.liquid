@@ -1,0 +1,210 @@
+{% style %}
+    .tisso-banner {
+      background-color: {{ section.settings.bg_color }};
+      padding: 12px 24px;
+      font-family: inherit;
+    }
+
+    .tisso-desktop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tisso-brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: {{ section.settings.text_color }};
+    }
+
+    .tisso-subtext {
+      font-size: 16px;
+      color: {{ section.settings.subtext_color }};
+      margin: 8px 0 12px;
+      text-align: center;
+    }
+
+    .tisso-btn {
+      gap: 10px;
+      width: 207px;
+      height: 44px;
+      font-weight: 600;
+      padding: 8px 12px;
+      align-items: center;
+      display: inline-flex;
+      text-decoration: none;
+      justify-content: center;
+      color: {{ section.settings.button_text_color }};
+      background-color: {{ section.settings.button_bg }};
+    }
+
+    .tisso-btn span {
+      font-size: 18px;
+    }
+
+    /* MOBILE */
+    .tisso-mobile {
+      display: none;
+      text-align: center;
+    }
+
+    .tisso-mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .tisso-mobile-icon {
+      position: absolute;
+      left: 0;
+      font-size: 22px;
+      cursor: pointer;
+      color: {{ section.settings.text_color }};
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .tisso-desktop {
+        display: none;
+      }
+      .tisso-mobile {
+        display: block;
+      }
+    }
+    @media (max-width: 768px) {
+    .tisso-mobile-content {
+      display: none;
+    }
+
+    .tisso-mobile.open .tisso-mobile-content {
+      display: block;
+    }
+  }
+{% endstyle %}
+
+<div class="tisso-banner">
+  <!-- DESKTOP -->
+  <div class="tisso-desktop">
+    <div class="tisso-brand">
+      {{ section.settings.brand_text }}
+    </div>
+
+    <div class="tisso-subtext">
+      {{ section.settings.sub_text }}
+    </div>
+
+    <a href="{{ section.settings.button_link }}" class="tisso-btn">
+      {{ section.settings.button_text }}
+      <span>→</span>
+    </a>
+  </div>
+
+  <!-- MOBILE -->
+  <div class="tisso-mobile" id="tissoMobile">
+    <div class="tisso-mobile-header">
+      <div class="tisso-mobile-icon" id="tissoToggle">☰</div>
+      <div class="tisso-brand">
+        {{ section.settings.brand_text }}
+      </div>
+    </div>
+
+    <div class="tisso-mobile-content">
+      <div class="tisso-subtext">
+        {{ section.settings.sub_text }}
+      </div>
+
+      <a href="{{ section.settings.button_link }}" class="tisso-btn">
+        {{ section.settings.button_text }}
+        <span>→</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toggle = document.getElementById('tissoToggle');
+    const mobile = document.getElementById('tissoMobile');
+
+    if (toggle && mobile) {
+      toggle.addEventListener('click', function () {
+        mobile.classList.toggle('open');
+        toggle.textContent = mobile.classList.contains('open') ? '✕' : '☰';
+      });
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Custom Header",
+  "settings": [
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Text",
+      "default": "TISSO VISION"
+    },
+    {
+      "type": "text",
+      "id": "sub_text",
+      "label": "Subtitle Text",
+      "default": "Find the ideal gift for your loved ones."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "CHOOSE GIFT"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "text",
+      "id": "mobile_icon",
+      "label": "Mobile Icon (☰ or ✕)",
+      "default": "☰"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Subtitle Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button Background",
+      "default": "#ffeb3b"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Header"
+    }
+  ]
+}
+{% endschema %}

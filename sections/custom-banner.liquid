@@ -1,0 +1,224 @@
+{% style %}
+    .custom-banner {
+      display: flex;
+      position: relative;
+      align-items: flex-end;
+      background-position: center;
+      height: {{ section.settings.desktop_height }}vh;
+      justify-content: {{ section.settings.desktop_alignment }};
+      background-image: url({{ section.settings.desktop_image | image_url }});
+    }
+      
+    .custom-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: #000;
+      opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    }
+
+    .custom-banner__content {
+        z-index: 2;
+        max-width: 600px;
+        background: #fff;
+        position: relative;
+        padding: 20px 24px;
+        text-align: {{ section.settings.desktop_text_align }};
+    }
+
+    .custom-banner__content h1 {
+      font-size: 48px;
+      color: {{ section.settings.heading_color }};
+      margin-bottom: 16px;
+    }
+
+    .custom-banner__content p {
+      font-size: 16px;
+      color: {{ section.settings.text_color }};
+      margin-bottom: 24px;
+    }
+
+    .custom-banner__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 12px;
+      width: 207px;
+      height: 44px;
+      background-color: {{ section.settings.button_bg }};
+      color: {{ section.settings.button_text_color }};
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* MOBILE */
+    @media (max-width: 767.98px) {
+      .custom-banner {
+        align-items: flex-start;
+        background-image: url({{ section.settings.mobile_image | image_url }});
+        height: {{ section.settings.mobile_height }}vh;
+        justify-content: {{ section.settings.mobile_alignment }};
+      }
+
+      .custom-banner__content {
+        text-align: {{ section.settings.mobile_text_align }};
+        padding: 20px;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .custom-banner__content h1 {
+        font-size: 32px;
+      }
+
+      .custom-banner__content p {
+        font-size: 14px;
+      }
+    }
+{% endstyle %}
+
+<section class="custom-banner">
+  <div class="custom-banner__content">
+    <h1>{{ section.settings.heading }}</h1>
+    <p>{{ section.settings.description }}</p>
+
+    {% if section.settings.button_text != blank %}
+      <a href="{{ section.settings.button_link }}" class="custom-banner__btn"> {{ section.settings.button_text }} → </a>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Custom Hero Banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop Background Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Background Image"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop Height",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile Height",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "default": 60
+    },
+    {
+      "type": "select",
+      "id": "desktop_alignment",
+      "label": "Desktop Content Position",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_alignment",
+      "label": "Mobile Content Position",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "desktop_text_align",
+      "label": "Desktop Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_text_align",
+      "label": "Mobile Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Gift Guide"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Discover Joy: Your Ultimate Holiday Gift Destination."
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Hero Banner"
+    }
+  ]
+}
+{% endschema %}
